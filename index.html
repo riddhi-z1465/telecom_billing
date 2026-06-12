@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TelecomBill Pro — Professional telecom billing management system. Login to manage customers, generate bills and view reports.">
+  <title>Login — TelecomBill Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2'><path d='M4 6h16M4 12h16M4 18h16'/></svg>">
+</head>
+<body>
+  <!-- Background Orbs -->
+  <div class="login-bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Login Card -->
+  <main class="login-page" role="main">
+    <div class="login-card" id="login-card">
+
+      <!-- Logo -->
+      <div class="login-logo">
+        <div class="login-logo-icon">
+          <i data-lucide="radio" style="width:26px;height:26px;color:#fff;stroke-width:1.75"></i>
+        </div>
+        <div class="login-logo-text">
+          TelecomBill Pro
+          <span>Enterprise Billing Platform</span>
+        </div>
+      </div>
+
+      <h1 class="login-title">Welcome back</h1>
+      <p class="login-subtitle">Sign in to your billing dashboard</p>
+
+      <!-- Login Form -->
+      <form id="login-form" novalidate>
+
+        <!-- Username -->
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="user" style="width:16px;height:16px"></i></span>
+            <input
+              type="text"
+              id="username"
+              class="form-input"
+              placeholder="Enter your username"
+              autocomplete="username"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="lock" style="width:16px;height:16px"></i></span>
+            <input
+              type="password"
+              id="password"
+              class="form-input"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              style="padding-right:3rem"
+              required
+            >
+            <button type="button" class="input-action" id="toggle-password" title="Show/Hide Password" aria-label="Toggle password visibility">
+              <i data-lucide="eye" id="eye-icon" style="width:16px;height:16px"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember Me + Forgot -->
+        <div class="form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="remember-me">
+            Remember me
+          </label>
+          <a href="#" class="forgot-link" id="forgot-link">Forgot password?</a>
+        </div>
+
+        <!-- Error Message -->
+        <div id="login-error" class="hidden" style="
+          background:rgba(239,68,68,.1);
+          border:1px solid rgba(239,68,68,.3);
+          border-radius:8px;
+          padding:.75rem 1rem;
+          color:#EF4444;
+          font-size:.85rem;
+          margin-bottom:1rem;
+          display:flex;align-items:center;gap:.5rem;
+        ">
+          <i data-lucide="alert-circle" style="width:16px;height:16px;flex-shrink:0"></i>
+          Invalid username or password. Please try again.
+        </div>
+
+        <!-- Login Button -->
+        <button type="submit" class="btn btn-primary" id="login-btn">
+          <i data-lucide="log-in" style="width:16px;height:16px" id="btn-icon"></i>
+          <span id="btn-text">Sign In</span>
+        </button>
+
+      </form>
+
+      <!-- Demo Credentials -->
+      <div class="login-demo">
+        <span>Demo Credentials</span>
+        <div class="demo-creds">
+          <span style="display:flex;align-items:center;gap:.35rem">
+            <i data-lucide="user" style="width:13px;height:13px"></i> admin
+          </span>
+          <span style="display:flex;align-items:center;gap:.35rem">
+            <i data-lucide="key" style="width:13px;height:13px"></i> admin123
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/storage.js"></script>
+  <script>
+    /* ── Apply saved theme before render ── */
+    (function() {
+      const s = JSON.parse(localStorage.getItem('tbs_settings') || '{}');
+      if (s.darkMode === false) document.body.classList.add('light-mode');
+    })();
+
+    /* ── Redirect if already logged in ── */
+    if (localStorage.getItem('tbs_user')) {
+      window.location.href = 'dashboard.html';
+    }
+
+    /* ── Remember Me ── */
+    const saved = localStorage.getItem('tbs_remember');
+    if (saved) {
+      document.getElementById('username').value    = saved;
+      document.getElementById('remember-me').checked = true;
+    }
+
+    /* ── Init Lucide icons ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      /* ── Password Toggle ── */
+      let showPwd = false;
+      document.getElementById('toggle-password').addEventListener('click', function() {
+        showPwd = !showPwd;
+        const pwd = document.getElementById('password');
+        pwd.type = showPwd ? 'text' : 'password';
+        const icon = this.querySelector('i');
+        icon.setAttribute('data-lucide', showPwd ? 'eye-off' : 'eye');
+        lucide.createIcons();
+      });
+
+      /* ── Forgot Password ── */
+      document.getElementById('forgot-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        showToast('Password reset is not available in demo mode.', 'info');
+      });
+
+      /* ── Login Submit ── */
+      document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const remember = document.getElementById('remember-me').checked;
+        const error    = document.getElementById('login-error');
+        const btnText  = document.getElementById('btn-text');
+        const btnIcon  = document.getElementById('btn-icon');
+
+        btnText.textContent = 'Signing in...';
+        btnIcon.setAttribute('data-lucide', 'loader');
+        lucide.createIcons();
+        document.getElementById('login-btn').disabled = true;
+        error.classList.add('hidden');
+
+        setTimeout(() => {
+          const VALID_USERS = [
+            { username: 'admin',   password: 'admin123', name: 'Admin User',   role: 'Administrator' },
+            { username: 'manager', password: 'manager1', name: 'John Manager', role: 'Billing Manager' },
+            { username: 'demo',    password: 'demo',     name: 'Demo User',    role: 'Viewer' },
+          ];
+          const user = VALID_USERS.find(u => u.username === username && u.password === password);
+
+          if (user) {
+            if (remember) { localStorage.setItem('tbs_remember', username); }
+            else          { localStorage.removeItem('tbs_remember'); }
+            Storage.set('tbs_user', { ...user, loginAt: new Date().toISOString() });
+            showToast(`Welcome back, ${user.name}!`, 'success');
+            setTimeout(() => window.location.href = 'dashboard.html', 800);
+          } else {
+            error.classList.remove('hidden');
+            lucide.createIcons();
+            btnText.textContent = 'Sign In';
+            btnIcon.setAttribute('data-lucide', 'log-in');
+            lucide.createIcons();
+            document.getElementById('login-btn').disabled = false;
+            document.getElementById('password').value = '';
+            document.getElementById('password').focus();
+          }
+        }, 900);
+      });
+    });
+
+    /* ── Toast ── */
+    function showToast(message, type = 'info', duration = 3500) {
+      const container = document.getElementById('toast-container');
+      const iconMap = { success: 'check-circle', error: 'x-circle', warning: 'alert-triangle', info: 'info' };
+      const toast   = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <span class="toast-icon"><i data-lucide="${iconMap[type]||'info'}" style="width:16px;height:16px"></i></span>
+        <span class="toast-text">${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => { toast.classList.add('removing'); setTimeout(() => toast.remove(), 300); }, duration);
+    }
+  </script>
+</body>
+</html>

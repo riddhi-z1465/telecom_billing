@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Generate Bill — Create telecom bills with GST calculation for customers.">
+  <title>Generate Bill — TelecomBill Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i data-lucide="radio" style="width:22px;height:22px;color:#fff;stroke-width:1.75"></i></div>
+    <div class="brand-text">TelecomBill Pro <small>Enterprise Platform</small></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Main</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i></span> Dashboard</a>
+    <a href="customers.html" class="nav-item"><span class="nav-icon"><i data-lucide="users" style="width:16px;height:16px"></i></span> Customers</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Billing</div>
+    <a href="billing.html" class="nav-item"><span class="nav-icon"><i data-lucide="file-text" style="width:16px;height:16px"></i></span> Generate Bill</a>
+    <a href="history.html" class="nav-item"><span class="nav-icon"><i data-lucide="clipboard-list" style="width:16px;height:16px"></i></span> Bill History <span class="nav-badge pending-badge">0</span></a>
+    <a href="invoice.html" class="nav-item"><span class="nav-icon"><i data-lucide="receipt" style="width:16px;height:16px"></i></span> Invoice</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a href="reports.html" class="nav-item"><span class="nav-icon"><i data-lucide="bar-chart-2" style="width:16px;height:16px"></i></span> Reports</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <a href="settings.html" class="nav-item"><span class="nav-icon"><i data-lucide="settings" style="width:16px;height:16px"></i></span> Settings</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="logout-btn">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <i data-lucide="log-out" style="width:15px;height:15px;color:var(--text-muted)"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Topbar ── -->
+<header class="topbar">
+  <button class="topbar-toggle" id="sidebar-toggle"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <div>
+    <div class="topbar-title">Generate Bill</div>
+    <div class="topbar-subtitle">Create a new telecom bill</div>
+  </div>
+  <div class="topbar-actions">
+    <button class="topbar-btn" onclick="window.location.href='history.html'" title="Bill History">
+      <i data-lucide="clipboard-list" style="width:17px;height:17px"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ── Main Content ── -->
+<main class="main-content">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Bill Generation</h1>
+      <p class="page-subtitle">Select a customer and enter charges to generate a bill with GST</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm" onclick="window.location.href='history.html'">
+        <i data-lucide="clipboard-list" style="width:14px;height:14px"></i> View History
+      </button>
+    </div>
+  </div>
+
+  <!-- Mini Stats -->
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.75rem">
+    <div class="stat-card primary">
+      <div class="stat-icon"><i data-lucide="file-text" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-total-bills">—</div>
+      <div class="stat-label">Total Bills</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-icon"><i data-lucide="calendar" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-today-bills">—</div>
+      <div class="stat-label">Today's Bills</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-icon"><i data-lucide="indian-rupee" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-today-rev">—</div>
+      <div class="stat-label">Today's Revenue</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-icon"><i data-lucide="calendar-days" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-month-bills">—</div>
+      <div class="stat-label">This Month</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+
+    <!-- Billing Form -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="file-plus" style="width:16px;height:16px;color:var(--primary)"></i>
+          Billing Details
+        </h2>
+        <span style="font-size:.75rem;color:var(--text-muted)" id="bill-id-preview">Auto-generated Bill ID</span>
+      </div>
+      <div class="card-body">
+        <form id="billing-form" novalidate>
+
+          <div class="form-group mb-3">
+            <label class="field-label" for="field-customer">Select Customer *</label>
+            <select id="field-customer" class="field-input">
+              <option value="">— Choose an active customer —</option>
+            </select>
+            <div class="field-hint">Only active customers are shown</div>
+          </div>
+
+          <div class="form-grid mb-2">
+            <div class="form-group">
+              <label class="field-label" for="field-plan-cost">Plan Cost (₹) *</label>
+              <input type="number" id="field-plan-cost" class="field-input" placeholder="Auto-filled" min="0" step="0.01">
+              <div class="field-hint">Auto-filled based on plan</div>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="field-extra-call">Extra Call Charges (₹)</label>
+              <input type="number" id="field-extra-call" class="field-input" placeholder="0.00" min="0" step="0.01" value="0">
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="field-extra-data">Extra Data Charges (₹)</label>
+              <input type="number" id="field-extra-data" class="field-input" placeholder="0.00" min="0" step="0.01" value="0">
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="field-roaming">Roaming Charges (₹)</label>
+              <input type="number" id="field-roaming" class="field-input" placeholder="0.00" min="0" step="0.01" value="0">
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="field-label" for="field-sms">SMS Charges (₹)</label>
+            <input type="number" id="field-sms" class="field-input" placeholder="0.00" min="0" step="0.01" value="0">
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full" style="font-size:1rem;padding:.9rem">
+            <i data-lucide="file-plus" style="width:17px;height:17px"></i> Generate Bill
+          </button>
+
+          <div style="text-align:center;margin-top:.75rem;font-size:.78rem;color:var(--text-muted)">
+            Bill will be saved with <strong>Pending</strong> status. Update payment status in Bill History.
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Live Summary -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="calculator" style="width:16px;height:16px;color:var(--success)"></i>
+            Bill Summary
+          </h2>
+          <span style="font-size:.75rem;color:var(--success)">Live Preview</span>
+        </div>
+        <div class="card-body">
+          <div class="billing-summary">
+            <div class="summary-row">
+              <span class="summary-label">Plan Cost</span>
+              <span class="summary-value" id="summary-plan-cost">₹0.00</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Extra Calls</span>
+              <span class="summary-value" id="summary-extra-call">₹0.00</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Extra Data</span>
+              <span class="summary-value" id="summary-extra-data">₹0.00</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Roaming</span>
+              <span class="summary-value" id="summary-roaming">₹0.00</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">SMS</span>
+              <span class="summary-value" id="summary-sms">₹0.00</span>
+            </div>
+            <div class="summary-row" style="padding-top:.75rem;border-top:1px solid var(--border)">
+              <span class="summary-label" style="font-weight:600">Subtotal</span>
+              <span class="summary-value" id="summary-subtotal">₹0.00</span>
+            </div>
+            <div class="summary-row gst">
+              <span class="summary-label">GST (18%)</span>
+              <span class="summary-value" id="summary-gst" style="color:var(--warning)">₹0.00</span>
+            </div>
+            <div class="summary-row total">
+              <span class="summary-label">Total Amount</span>
+              <span class="summary-value" id="summary-total">₹0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Billing Formula -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="info" style="width:16px;height:16px;color:var(--info)"></i>
+            Billing Formula
+          </h2>
+        </div>
+        <div class="card-body" style="font-size:.85rem;color:var(--text-secondary);line-height:1.8">
+          <div style="background:var(--bg-glass);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;font-family:'Courier New',monospace;font-size:.82rem">
+            <div>Subtotal = Plan Cost</div>
+            <div style="padding-left:1.5rem">+ Extra Calls</div>
+            <div style="padding-left:1.5rem">+ Extra Data</div>
+            <div style="padding-left:1.5rem">+ Roaming</div>
+            <div style="padding-left:1.5rem">+ SMS Charges</div>
+            <div style="margin-top:.5rem;border-top:1px dashed var(--border);padding-top:.5rem">GST Amount = Subtotal × 18%</div>
+            <div style="font-weight:700;color:var(--primary-light);margin-top:.5rem">Total = Subtotal + GST</div>
+          </div>
+          <div style="margin-top:1rem">
+            <div style="margin-bottom:.5rem;font-weight:600;color:var(--text-primary)">Plan Costs</div>
+            <div class="d-flex" style="flex-direction:column;gap:.35rem">
+              <div class="d-flex align-center gap-1" style="justify-content:space-between">
+                <span class="plan-basic">Basic</span> <span>₹299/month</span>
+              </div>
+              <div class="d-flex align-center gap-1" style="justify-content:space-between">
+                <span class="plan-standard">Standard</span> <span>₹599/month</span>
+              </div>
+              <div class="d-flex align-center gap-1" style="justify-content:space-between">
+                <span class="plan-premium">Premium</span> <span>₹999/month</span>
+              </div>
+              <div class="d-flex align-center gap-1" style="justify-content:space-between">
+                <span class="plan-enterprise">Enterprise</span> <span>₹1,999/month</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script src="js/billing.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    initBillingPage();
+  });
+</script>
+</body>
+</html>

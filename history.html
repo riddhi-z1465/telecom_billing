@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Billing History — View, search, filter and manage all generated telecom bills.">
+  <title>Bill History — TelecomBill Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i data-lucide="radio" style="width:22px;height:22px;color:#fff;stroke-width:1.75"></i></div>
+    <div class="brand-text">TelecomBill Pro <small>Enterprise Platform</small></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Main</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i></span> Dashboard</a>
+    <a href="customers.html" class="nav-item"><span class="nav-icon"><i data-lucide="users" style="width:16px;height:16px"></i></span> Customers</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Billing</div>
+    <a href="billing.html" class="nav-item"><span class="nav-icon"><i data-lucide="file-text" style="width:16px;height:16px"></i></span> Generate Bill</a>
+    <a href="history.html" class="nav-item"><span class="nav-icon"><i data-lucide="clipboard-list" style="width:16px;height:16px"></i></span> Bill History <span class="nav-badge pending-badge">0</span></a>
+    <a href="invoice.html" class="nav-item"><span class="nav-icon"><i data-lucide="receipt" style="width:16px;height:16px"></i></span> Invoice</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a href="reports.html" class="nav-item"><span class="nav-icon"><i data-lucide="bar-chart-2" style="width:16px;height:16px"></i></span> Reports</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <a href="settings.html" class="nav-item"><span class="nav-icon"><i data-lucide="settings" style="width:16px;height:16px"></i></span> Settings</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="logout-btn">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <i data-lucide="log-out" style="width:15px;height:15px;color:var(--text-muted)"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Topbar ── -->
+<header class="topbar">
+  <button class="topbar-toggle" id="sidebar-toggle"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <div>
+    <div class="topbar-title">Bill History</div>
+    <div class="topbar-subtitle">All billing records</div>
+  </div>
+  <div class="topbar-search">
+    <span class="topbar-search-icon"><i data-lucide="search" style="width:15px;height:15px"></i></span>
+    <input type="text" placeholder="Search bills..." id="topbar-bill-search">
+  </div>
+  <div class="topbar-actions">
+    <button class="topbar-btn" onclick="window.location.href='billing.html'" title="Generate Bill">
+      <i data-lucide="plus" style="width:17px;height:17px"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ── Main Content ── -->
+<main class="main-content">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Billing History</h1>
+      <p class="page-subtitle"><span id="bills-count">—</span> bills found</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm" onclick="exportAllData();showToast('Exported!','success')">
+        <i data-lucide="download" style="width:14px;height:14px"></i> Export
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="window.location.href='billing.html'">
+        <i data-lucide="plus" style="width:14px;height:14px"></i> New Bill
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:1.5rem">
+    <div class="stat-card primary">
+      <div class="stat-icon"><i data-lucide="file-text" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-filtered-count">—</div>
+      <div class="stat-label">Showing</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-icon"><i data-lucide="check-circle" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-paid-count">—</div>
+      <div class="stat-label">Paid</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-icon"><i data-lucide="clock" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-pending-count">—</div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card danger">
+      <div class="stat-icon"><i data-lucide="alert-circle" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-overdue-count">—</div>
+      <div class="stat-label">Overdue</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-icon"><i data-lucide="indian-rupee" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-filtered-rev" style="font-size:1.1rem">—</div>
+      <div class="stat-label">Revenue (Paid)</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <div class="search-wrap" style="flex:1;max-width:340px">
+      <span class="search-icon"><i data-lucide="search" style="width:15px;height:15px"></i></span>
+      <input type="text" class="search-input" id="bill-search" placeholder="Search by Bill ID or customer...">
+    </div>
+    <select class="filter-select" id="filter-customer">
+      <option value="">All Customers</option>
+    </select>
+    <select class="filter-select" id="filter-status">
+      <option value="">All Status</option>
+      <option value="Paid">Paid</option>
+      <option value="Pending">Pending</option>
+      <option value="Overdue">Overdue</option>
+    </select>
+    <select class="filter-select" id="filter-month">
+      <option value="">All Months</option>
+      <option value="2024-01">Jan 2024</option>
+      <option value="2024-02">Feb 2024</option>
+      <option value="2024-03">Mar 2024</option>
+      <option value="2024-04">Apr 2024</option>
+      <option value="2024-05">May 2024</option>
+      <option value="2024-06">Jun 2024</option>
+      <option value="2024-07">Jul 2024</option>
+      <option value="2024-08">Aug 2024</option>
+      <option value="2024-09">Sep 2024</option>
+      <option value="2024-10">Oct 2024</option>
+      <option value="2024-11">Nov 2024</option>
+      <option value="2024-12">Dec 2024</option>
+    </select>
+    <button class="btn btn-secondary btn-sm" onclick="clearBillFilters()">
+      <i data-lucide="x" style="width:13px;height:13px"></i> Clear
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="table-wrap">
+      <table id="bills-table">
+        <thead>
+          <tr>
+            <th data-sort="id">Bill ID <span class="sort-icon">↕</span></th>
+            <th data-sort="customerName">Customer <span class="sort-icon">↕</span></th>
+            <th data-sort="date">Date <span class="sort-icon">↕</span></th>
+            <th data-sort="plan">Plan</th>
+            <th data-sort="planCost" style="text-align:right">Plan Cost <span class="sort-icon">↕</span></th>
+            <th data-sort="gstAmt" style="text-align:right">GST <span class="sort-icon">↕</span></th>
+            <th data-sort="total" style="text-align:right">Total <span class="sort-icon">↕</span></th>
+            <th data-sort="status">Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bills-tbody">
+          <tr><td colspan="9"><div class="spinner"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty-state hidden" id="bills-empty">
+      <div class="empty-icon"><i data-lucide="clipboard-list" style="width:40px;height:40px;opacity:.4"></i></div>
+      <div class="empty-title">No bills found</div>
+      <div class="empty-desc">Generate your first bill or adjust filters</div>
+      <button class="btn btn-primary mt-2" onclick="window.location.href='billing.html'">
+        <i data-lucide="file-plus" style="width:15px;height:15px"></i> Generate Bill
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script src="js/billing.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    initHistoryPage();
+  });
+  function clearBillFilters() {
+    document.getElementById('bill-search').value = '';
+    document.getElementById('filter-customer').value = '';
+    document.getElementById('filter-status').value = '';
+    document.getElementById('filter-month').value = '';
+    applyBillFilters();
+  }
+</script>
+</body>
+</html>

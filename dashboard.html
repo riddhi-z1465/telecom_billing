@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TelecomBill Pro Dashboard — Real-time overview of customers, billing, revenue and pending payments.">
+  <title>Dashboard — TelecomBill Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i data-lucide="radio" style="width:22px;height:22px;color:#fff;stroke-width:1.75"></i>
+    </div>
+    <div class="brand-text">TelecomBill Pro <small>Enterprise Platform</small></div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Main</div>
+    <a href="dashboard.html" class="nav-item">
+      <span class="nav-icon"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i></span> Dashboard
+    </a>
+    <a href="customers.html" class="nav-item">
+      <span class="nav-icon"><i data-lucide="users" style="width:16px;height:16px"></i></span> Customers
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Billing</div>
+    <a href="billing.html" class="nav-item">
+      <span class="nav-icon"><i data-lucide="file-text" style="width:16px;height:16px"></i></span> Generate Bill
+    </a>
+    <a href="history.html" class="nav-item">
+      <span class="nav-icon"><i data-lucide="clipboard-list" style="width:16px;height:16px"></i></span> Bill History
+      <span class="nav-badge pending-badge">0</span>
+    </a>
+    <a href="invoice.html" class="nav-item">
+      <span class="nav-icon"><i data-lucide="receipt" style="width:16px;height:16px"></i></span> Invoice
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a href="reports.html" class="nav-item">
+      <span class="nav-icon"><i data-lucide="bar-chart-2" style="width:16px;height:16px"></i></span> Reports
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <a href="settings.html" class="nav-item">
+      <span class="nav-icon"><i data-lucide="settings" style="width:16px;height:16px"></i></span> Settings
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="logout-btn" title="Logout">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <i data-lucide="log-out" style="width:15px;height:15px;color:var(--text-muted)"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Topbar ── -->
+<header class="topbar" role="banner">
+  <button class="topbar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+    <i data-lucide="menu" style="width:20px;height:20px"></i>
+  </button>
+  <div>
+    <div class="topbar-title">Dashboard</div>
+    <div class="topbar-subtitle">Welcome to TelecomBill Pro</div>
+  </div>
+
+  <div class="topbar-search">
+    <span class="topbar-search-icon"><i data-lucide="search" style="width:15px;height:15px"></i></span>
+    <input type="text" placeholder="Search customers, bills..." id="global-search" aria-label="Global search">
+  </div>
+
+  <div class="topbar-actions">
+    <button class="topbar-btn" onclick="window.location.href='billing.html'" title="Generate Bill">
+      <i data-lucide="plus" style="width:17px;height:17px"></i>
+    </button>
+    <button class="topbar-btn" onclick="window.location.href='reports.html'" title="Reports">
+      <i data-lucide="bar-chart-2" style="width:17px;height:17px"></i>
+    </button>
+    <button class="topbar-btn" id="logout-top" title="Logout">
+      <i data-lucide="log-out" style="width:17px;height:17px"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ── Main Content ── -->
+<main class="main-content" id="main-content">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Overview Dashboard</h1>
+      <p class="page-subtitle">Real-time telecom billing statistics and analytics</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm" onclick="refreshDashboard()">
+        <i data-lucide="refresh-cw" style="width:14px;height:14px"></i> Refresh
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="window.location.href='billing.html'">
+        <i data-lucide="plus" style="width:14px;height:14px"></i> Generate Bill
+      </button>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat-card primary">
+      <div class="stat-icon"><i data-lucide="users" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="dash-customers">—</div>
+      <div class="stat-label">Total Customers</div>
+      <div class="stat-change up" id="dash-active-rate">— Active</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-icon"><i data-lucide="indian-rupee" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="dash-revenue">—</div>
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-change up">Collected Payments</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-icon"><i data-lucide="clock" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="dash-pending">—</div>
+      <div class="stat-label">Pending Payments</div>
+      <div class="stat-change down" id="dash-overdue-count">— Overdue</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-icon"><i data-lucide="file-text" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="dash-bills">—</div>
+      <div class="stat-label">Bills Generated</div>
+      <div class="stat-change up">Total Invoices</div>
+    </div>
+    <div class="stat-card danger">
+      <div class="stat-icon"><i data-lucide="alert-triangle" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="dash-overdue">—</div>
+      <div class="stat-label">Overdue Bills</div>
+      <div class="stat-change down">Requires Attention</div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid-2 mb-3">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="trending-up" style="width:16px;height:16px;color:var(--primary)"></i>
+          Revenue Overview
+        </h2>
+        <span style="font-size:.75rem;color:var(--text-muted)">Monthly paid revenue</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="dash-revenue-chart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="pie-chart" style="width:16px;height:16px;color:var(--info)"></i>
+          Payment Status
+        </h2>
+        <span style="font-size:.75rem;color:var(--text-muted)">Bills breakdown</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="dash-status-chart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Activity + Quick Actions -->
+  <div class="grid-2">
+
+    <!-- Recent Activity -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="activity" style="width:16px;height:16px;color:var(--primary)"></i>
+          Recent Activity
+        </h2>
+        <a href="history.html" style="font-size:.8rem;color:var(--primary)">View all →</a>
+      </div>
+      <div class="card-body" style="padding-top:.5rem">
+        <div class="activity-list" id="recent-activity">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions + Plan Distribution -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="zap" style="width:16px;height:16px;color:var(--warning)"></i>
+            Quick Actions
+          </h2>
+        </div>
+        <div class="card-body">
+          <div class="quick-actions">
+            <button class="qa-btn" onclick="window.location.href='customers.html?action=add'">
+              <span class="qa-icon"><i data-lucide="user-plus" style="width:24px;height:24px"></i></span>
+              Add Customer
+            </button>
+            <button class="qa-btn" onclick="window.location.href='billing.html'">
+              <span class="qa-icon"><i data-lucide="file-plus" style="width:24px;height:24px"></i></span>
+              Generate Bill
+            </button>
+            <button class="qa-btn" onclick="window.location.href='reports.html'">
+              <span class="qa-icon"><i data-lucide="bar-chart-2" style="width:24px;height:24px"></i></span>
+              View Reports
+            </button>
+            <button class="qa-btn" onclick="exportAllData();showToast('Data exported!','success')">
+              <span class="qa-icon"><i data-lucide="download" style="width:24px;height:24px"></i></span>
+              Export Data
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan Distribution -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="layers" style="width:16px;height:16px;color:var(--primary)"></i>
+            Plan Distribution
+          </h2>
+        </div>
+        <div class="card-body" id="plan-distribution">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    initPage();
+    seedDemoData();
+    renderDashboard();
+    document.getElementById('logout-top')?.addEventListener('click', logout);
+    document.getElementById('global-search')?.addEventListener('input', function() {
+      if (this.value.length > 2) window.location.href = `customers.html?search=${encodeURIComponent(this.value)}`;
+    });
+  });
+
+  function refreshDashboard() { renderDashboard(); showToast('Dashboard refreshed!', 'success'); }
+
+  function renderDashboard() {
+    const stats = getDashboardStats();
+    const revDisplay  = stats.totalRevenue  >= 100000 ? `₹${(stats.totalRevenue/100000).toFixed(2)}L`  : formatCurrency(stats.totalRevenue);
+    const pendDisplay = stats.pendingAmount >= 100000 ? `₹${(stats.pendingAmount/100000).toFixed(2)}L` : formatCurrency(stats.pendingAmount);
+
+    setText('dash-customers',    stats.totalCustomers);
+    setText('dash-revenue',      revDisplay);
+    setText('dash-pending',      pendDisplay);
+    setText('dash-bills',        stats.totalBills);
+    setText('dash-overdue',      stats.overdueCount);
+    setText('dash-active-rate',  `${stats.activeCustomers} Active`);
+    setText('dash-overdue-count',`${stats.overdueCount} Overdue`);
+
+    renderRecentActivity();
+    renderPlanDistribution();
+    renderDashCharts();
+  }
+
+  function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+
+  function renderRecentActivity() {
+    const bills     = BillStore.getAll().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 8);
+    const container = document.getElementById('recent-activity');
+    if (!container) return;
+
+    if (bills.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon"><i data-lucide="clipboard" style="width:40px;height:40px;opacity:.4"></i></div>
+          <div class="empty-title">No billing activity yet</div>
+          <div class="empty-desc">Generate your first bill to see activity here</div>
+        </div>`;
+      lucide.createIcons();
+      return;
+    }
+
+    const iconMap = {
+      Paid:    { icon: 'check-circle', cls: 'green' },
+      Pending: { icon: 'clock',        cls: 'amber' },
+      Overdue: { icon: 'alert-circle', cls: 'red'   },
+    };
+
+    container.innerHTML = bills.map(b => {
+      const info = iconMap[b.status] || { icon: 'file-text', cls: 'blue' };
+      return `
+        <div class="activity-item">
+          <div class="activity-icon ${info.cls}">
+            <i data-lucide="${info.icon}" style="width:16px;height:16px"></i>
+          </div>
+          <div class="activity-content">
+            <div class="activity-text">
+              Bill <strong>${b.id}</strong> for <strong>${b.customerName}</strong> — ${formatCurrency(b.total)}
+            </div>
+            <div class="activity-time">${timeAgo(b.createdAt)} · ${b.status}</div>
+          </div>
+          <button class="btn btn-sm btn-secondary" onclick="window.location.href='invoice.html?id=${b.id}'" style="flex-shrink:0">
+            <i data-lucide="receipt" style="width:13px;height:13px"></i>
+          </button>
+        </div>`;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  function renderPlanDistribution() {
+    const customers = CustomerStore.getAll();
+    const planMap   = {};
+    customers.forEach(c => { planMap[c.plan] = (planMap[c.plan] || 0) + 1; });
+    const container = document.getElementById('plan-distribution');
+    if (!container) return;
+    const total  = customers.length || 1;
+    const colors = { Basic: 'var(--success)', Standard: 'var(--primary)', Premium: '#7C3AED', Enterprise: 'var(--warning)' };
+    container.innerHTML = Object.entries(planMap).map(([plan, count]) => {
+      const pct = Math.round(count / total * 100);
+      return `
+        <div style="margin-bottom:.85rem">
+          <div class="d-flex align-center gap-1" style="margin-bottom:.35rem;justify-content:space-between">
+            <span style="font-size:.85rem;font-weight:600">${plan}</span>
+            <span style="font-size:.8rem;color:var(--text-muted)">${count} customers (${pct}%)</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${pct}%;background:${colors[plan]||'var(--primary)'}"></div>
+          </div>
+        </div>`;
+    }).join('') || '<div class="text-muted" style="text-align:center;padding:1rem">No customers yet</div>';
+  }
+
+  let dashRevChart, dashStatusChart;
+  function renderDashCharts() {
+    const dark      = !document.body.classList.contains('light-mode');
+    const gridColor = dark ? 'rgba(148,163,184,.08)' : 'rgba(30,41,59,.08)';
+    const textColor = dark ? '#94A3B8' : '#475569';
+    const tooltipBg = dark ? '#0F172A' : '#1E293B';
+    const bgCard    = dark ? '#1E293B' : '#FFFFFF';
+    Chart.defaults.color = textColor;
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    const revData = getMonthlyRevenue();
+    const revCtx  = document.getElementById('dash-revenue-chart')?.getContext('2d');
+    if (revCtx) {
+      if (dashRevChart) dashRevChart.destroy();
+      const grad = revCtx.createLinearGradient(0,0,0,260);
+      grad.addColorStop(0,'rgba(37,99,235,.4)');
+      grad.addColorStop(1,'rgba(37,99,235,.0)');
+      dashRevChart = new Chart(revCtx,{
+        type:'line',
+        data:{ labels:revData.labels, datasets:[{
+          label:'Revenue', data:revData.values,
+          borderColor:'#2563EB', backgroundColor:grad,
+          borderWidth:2.5, fill:true, tension:.4,
+          pointBackgroundColor:'#2563EB', pointBorderColor:'#fff',
+          pointBorderWidth:2, pointRadius:4, pointHoverRadius:6,
+        }]},
+        options:{
+          responsive:true, maintainAspectRatio:false,
+          interaction:{intersect:false,mode:'index'},
+          plugins:{
+            legend:{display:false},
+            tooltip:{backgroundColor:tooltipBg,padding:12,cornerRadius:10,
+              callbacks:{label:ctx=>` ₹${ctx.parsed.y.toLocaleString('en-IN')}`}
+            }
+          },
+          scales:{
+            x:{grid:{color:gridColor},ticks:{color:textColor}},
+            y:{grid:{color:gridColor},ticks:{color:textColor,callback:v=>`₹${(v/1000).toFixed(0)}k`},beginAtZero:true}
+          }
+        }
+      });
+    }
+
+    const bills   = BillStore.getAll();
+    const paid    = bills.filter(b=>b.status==='Paid').length;
+    const pending = bills.filter(b=>b.status==='Pending').length;
+    const overdue = bills.filter(b=>b.status==='Overdue').length;
+    const stCtx   = document.getElementById('dash-status-chart')?.getContext('2d');
+    if (stCtx) {
+      if (dashStatusChart) dashStatusChart.destroy();
+      dashStatusChart = new Chart(stCtx,{
+        type:'doughnut',
+        data:{
+          labels:['Paid','Pending','Overdue'],
+          datasets:[{data:[paid,pending,overdue],backgroundColor:['#10B981','#F59E0B','#EF4444'],borderColor:bgCard,borderWidth:3,hoverOffset:8}]
+        },
+        options:{
+          responsive:true,maintainAspectRatio:false,cutout:'65%',
+          plugins:{
+            legend:{position:'bottom',labels:{color:textColor,padding:16,usePointStyle:true}},
+            tooltip:{backgroundColor:tooltipBg,padding:12,cornerRadius:10}
+          }
+        }
+      });
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Customer Management — Add, edit, delete and search telecom customers with plan assignment.">
+  <title>Customers — TelecomBill Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i data-lucide="radio" style="width:22px;height:22px;color:#fff;stroke-width:1.75"></i></div>
+    <div class="brand-text">TelecomBill Pro <small>Enterprise Platform</small></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Main</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i></span> Dashboard</a>
+    <a href="customers.html" class="nav-item"><span class="nav-icon"><i data-lucide="users" style="width:16px;height:16px"></i></span> Customers</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Billing</div>
+    <a href="billing.html" class="nav-item"><span class="nav-icon"><i data-lucide="file-text" style="width:16px;height:16px"></i></span> Generate Bill</a>
+    <a href="history.html" class="nav-item"><span class="nav-icon"><i data-lucide="clipboard-list" style="width:16px;height:16px"></i></span> Bill History <span class="nav-badge pending-badge">0</span></a>
+    <a href="invoice.html" class="nav-item"><span class="nav-icon"><i data-lucide="receipt" style="width:16px;height:16px"></i></span> Invoice</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a href="reports.html" class="nav-item"><span class="nav-icon"><i data-lucide="bar-chart-2" style="width:16px;height:16px"></i></span> Reports</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <a href="settings.html" class="nav-item"><span class="nav-icon"><i data-lucide="settings" style="width:16px;height:16px"></i></span> Settings</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="logout-btn">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <i data-lucide="log-out" style="width:15px;height:15px;color:var(--text-muted)"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Topbar ── -->
+<header class="topbar">
+  <button class="topbar-toggle" id="sidebar-toggle"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <div>
+    <div class="topbar-title">Customer Management</div>
+    <div class="topbar-subtitle">Manage your telecom subscribers</div>
+  </div>
+  <div class="topbar-search">
+    <span class="topbar-search-icon"><i data-lucide="search" style="width:15px;height:15px"></i></span>
+    <input type="text" placeholder="Search customers..." id="topbar-search-input">
+  </div>
+  <div class="topbar-actions">
+    <button class="topbar-btn" onclick="window.location.href='billing.html'" title="Generate Bill">
+      <i data-lucide="file-text" style="width:17px;height:17px"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ── Main Content ── -->
+<main class="main-content">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Customers</h1>
+      <p class="page-subtitle"><span id="customer-count">—</span> total subscribers</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm" onclick="window.location.href='billing.html'">
+        <i data-lucide="file-text" style="width:14px;height:14px"></i> Generate Bill
+      </button>
+      <button class="btn btn-primary" id="btn-add-customer">
+        <i data-lucide="user-plus" style="width:15px;height:15px"></i> Add Customer
+      </button>
+    </div>
+  </div>
+
+  <!-- Mini Stats -->
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.5rem">
+    <div class="stat-card primary">
+      <div class="stat-icon"><i data-lucide="users" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-total-customers">—</div>
+      <div class="stat-label">Total Customers</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-icon"><i data-lucide="user-check" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-active-customers">—</div>
+      <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-card danger">
+      <div class="stat-icon"><i data-lucide="user-x" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="stat-inactive-customers">—</div>
+      <div class="stat-label">Inactive</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <div class="search-wrap" style="flex:1;max-width:360px">
+      <span class="search-icon"><i data-lucide="search" style="width:15px;height:15px"></i></span>
+      <input type="text" class="search-input" id="customer-search" placeholder="Search by name, email, mobile, ID...">
+    </div>
+    <select class="filter-select" id="filter-plan">
+      <option value="">All Plans</option>
+      <option value="Basic">Basic</option>
+      <option value="Standard">Standard</option>
+      <option value="Premium">Premium</option>
+      <option value="Enterprise">Enterprise</option>
+    </select>
+    <select class="filter-select" id="filter-status">
+      <option value="">All Status</option>
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+    <button class="btn btn-secondary btn-sm" onclick="clearFilters()">
+      <i data-lucide="x" style="width:13px;height:13px"></i> Clear
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="table-wrap">
+      <table id="customers-table">
+        <thead>
+          <tr>
+            <th data-sort="id">Customer ID <span class="sort-icon">↕</span></th>
+            <th data-sort="name">Customer</th>
+            <th>Mobile</th>
+            <th data-sort="plan">Plan</th>
+            <th>Address</th>
+            <th data-sort="status">Status</th>
+            <th data-sort="createdAt">Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="customers-tbody">
+          <tr><td colspan="8"><div class="spinner"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty-state hidden" id="customers-empty">
+      <div class="empty-icon"><i data-lucide="users" style="width:40px;height:40px;opacity:.4"></i></div>
+      <div class="empty-title">No customers found</div>
+      <div class="empty-desc">Add your first customer or adjust search filters</div>
+      <button class="btn btn-primary mt-2" id="btn-add-customer-empty">
+        <i data-lucide="user-plus" style="width:15px;height:15px"></i> Add Customer
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Add/Edit Customer Modal ── -->
+<div class="modal-overlay" id="customer-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Add New Customer</h2>
+      <button class="modal-close" data-modal-close>
+        <i data-lucide="x" style="width:16px;height:16px"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="customer-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="field-label" for="field-id">Customer ID</label>
+            <input type="text" id="field-id" class="field-input" readonly>
+            <div class="field-hint">Auto-generated</div>
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="field-status">Status</label>
+            <select id="field-status" class="field-input">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="field-name">Full Name *</label>
+            <input type="text" id="field-name" class="field-input" placeholder="e.g. Aarav Sharma" required>
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="field-mobile">Mobile Number *</label>
+            <input type="tel" id="field-mobile" class="field-input" placeholder="10-digit number" maxlength="10" required>
+          </div>
+          <div class="form-group form-group-full">
+            <label class="field-label" for="field-email">Email Address *</label>
+            <input type="email" id="field-email" class="field-input" placeholder="customer@email.com" required>
+          </div>
+          <div class="form-group form-group-full">
+            <label class="field-label" for="field-address">Address *</label>
+            <input type="text" id="field-address" class="field-input" placeholder="City, State" required>
+          </div>
+          <div class="form-group form-group-full">
+            <label class="field-label" for="field-plan">Telecom Plan *</label>
+            <select id="field-plan" class="field-input" required>
+              <option value="">— Select Plan —</option>
+              <option value="Basic">Basic — ₹299/month</option>
+              <option value="Standard">Standard — ₹599/month</option>
+              <option value="Premium">Premium — ₹999/month</option>
+              <option value="Enterprise">Enterprise — ₹1,999/month</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="document.getElementById('customer-form').requestSubmit()">
+        <i data-lucide="save" style="width:15px;height:15px"></i> Save Customer
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script src="js/customers.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+
+  function clearFilters() {
+    document.getElementById('customer-search').value = '';
+    document.getElementById('filter-plan').value = '';
+    document.getElementById('filter-status').value = '';
+    applyFilters();
+  }
+  document.getElementById('btn-add-customer-empty')?.addEventListener('click', openAddCustomer);
+
+  const params = new URLSearchParams(window.location.search);
+  const action = params.get('action');
+  const search = params.get('search');
+  if (search) { document.addEventListener('DOMContentLoaded', () => { document.getElementById('customer-search').value = search; applyFilters(); }); }
+  if (action === 'add') { document.addEventListener('DOMContentLoaded', () => openAddCustomer()); }
+</script>
+</body>
+</html>

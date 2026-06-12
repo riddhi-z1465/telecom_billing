@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Settings — Configure TelecomBill Pro: theme, company info, data management.">
+  <title>Settings — TelecomBill Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i data-lucide="radio" style="width:22px;height:22px;color:#fff;stroke-width:1.75"></i></div>
+    <div class="brand-text">TelecomBill Pro <small>Enterprise Platform</small></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Main</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i></span> Dashboard</a>
+    <a href="customers.html" class="nav-item"><span class="nav-icon"><i data-lucide="users" style="width:16px;height:16px"></i></span> Customers</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Billing</div>
+    <a href="billing.html" class="nav-item"><span class="nav-icon"><i data-lucide="file-text" style="width:16px;height:16px"></i></span> Generate Bill</a>
+    <a href="history.html" class="nav-item"><span class="nav-icon"><i data-lucide="clipboard-list" style="width:16px;height:16px"></i></span> Bill History <span class="nav-badge pending-badge">0</span></a>
+    <a href="invoice.html" class="nav-item"><span class="nav-icon"><i data-lucide="receipt" style="width:16px;height:16px"></i></span> Invoice</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a href="reports.html" class="nav-item"><span class="nav-icon"><i data-lucide="bar-chart-2" style="width:16px;height:16px"></i></span> Reports</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <a href="settings.html" class="nav-item"><span class="nav-icon"><i data-lucide="settings" style="width:16px;height:16px"></i></span> Settings</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="logout-btn">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <i data-lucide="log-out" style="width:15px;height:15px;color:var(--text-muted)"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Topbar ── -->
+<header class="topbar">
+  <button class="topbar-toggle" id="sidebar-toggle"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <div>
+    <div class="topbar-title">Settings</div>
+    <div class="topbar-subtitle">Application configuration</div>
+  </div>
+</header>
+
+<!-- ── Main Content ── -->
+<main class="main-content">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Settings</h1>
+      <p class="page-subtitle">Configure application preferences and manage data</p>
+    </div>
+  </div>
+
+  <!-- Data Overview Stats -->
+  <div class="stats-grid mb-3">
+    <div class="stat-card primary">
+      <div class="stat-icon"><i data-lucide="users" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="setting-stat-customers">—</div>
+      <div class="stat-label">Customers Stored</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-icon"><i data-lucide="file-text" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="setting-stat-bills">—</div>
+      <div class="stat-label">Bills Stored</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-icon"><i data-lucide="indian-rupee" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="setting-stat-revenue" style="font-size:1.1rem">—</div>
+      <div class="stat-label">Revenue</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-icon"><i data-lucide="clock" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="setting-stat-pending">—</div>
+      <div class="stat-label">Pending Bills</div>
+    </div>
+    <div class="stat-card danger">
+      <div class="stat-icon"><i data-lucide="hard-drive" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="setting-stat-storage" style="font-size:1.2rem">—</div>
+      <div class="stat-label">Storage Used</div>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+
+    <!-- Left Column -->
+    <div>
+      <!-- Appearance -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="palette" style="width:16px;height:16px;color:var(--primary)"></i>
+            Appearance
+          </h2>
+        </div>
+        <div class="card-body">
+          <div class="settings-section-title">Theme</div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-icon"><i data-lucide="moon" style="width:20px;height:20px;color:var(--primary)"></i></span>
+              <div>
+                <div class="setting-label">Dark Mode</div>
+                <div class="setting-desc">Toggle between dark and light interface</div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="theme-toggle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div style="margin-top:1.25rem">
+            <div class="settings-section-title">Theme Preview</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+              <div onclick="setThemeDark()" style="cursor:pointer;border:2px solid transparent;border-radius:var(--radius-md);overflow:hidden;transition:border-color .2s" id="preview-dark">
+                <div style="background:#0F172A;padding:1rem;text-align:center">
+                  <div style="background:#1E293B;border-radius:8px;padding:.5rem;margin-bottom:.4rem">
+                    <div style="background:#2563EB;height:4px;border-radius:4px;margin-bottom:.3rem"></div>
+                    <div style="background:#334155;height:3px;border-radius:3px;width:70%"></div>
+                  </div>
+                  <div style="font-size:.72rem;color:#94A3B8;margin-top:.35rem;display:flex;align-items:center;justify-content:center;gap:.3rem">
+                    <i data-lucide="moon" style="width:11px;height:11px"></i> Dark Mode
+                  </div>
+                </div>
+              </div>
+              <div onclick="setThemeLight()" style="cursor:pointer;border:2px solid transparent;border-radius:var(--radius-md);overflow:hidden;transition:border-color .2s" id="preview-light">
+                <div style="background:#F1F5F9;padding:1rem;text-align:center">
+                  <div style="background:#FFFFFF;border-radius:8px;padding:.5rem;margin-bottom:.4rem;border:1px solid #E2E8F0">
+                    <div style="background:#2563EB;height:4px;border-radius:4px;margin-bottom:.3rem"></div>
+                    <div style="background:#CBD5E1;height:3px;border-radius:3px;width:70%"></div>
+                  </div>
+                  <div style="font-size:.72rem;color:#475569;margin-top:.35rem;display:flex;align-items:center;justify-content:center;gap:.3rem">
+                    <i data-lucide="sun" style="width:11px;height:11px"></i> Light Mode
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Company Settings -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="building-2" style="width:16px;height:16px;color:var(--primary)"></i>
+            Company Info
+          </h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group mb-2">
+            <label class="field-label" for="setting-company-name">Company Name</label>
+            <input type="text" id="setting-company-name" class="field-input" placeholder="TelecomBill Pro">
+          </div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="setting-company-email">Billing Email</label>
+            <input type="email" id="setting-company-email" class="field-input" placeholder="billing@company.com">
+          </div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="setting-company-phone">Phone</label>
+            <input type="text" id="setting-company-phone" class="field-input" placeholder="+91 98765 43210">
+          </div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="setting-company-address">Address</label>
+            <input type="text" id="setting-company-address" class="field-input" placeholder="123 Tech Park, Mumbai">
+          </div>
+          <div class="form-group mb-3">
+            <label class="field-label" for="setting-gst-rate">GST Rate (%)</label>
+            <input type="number" id="setting-gst-rate" class="field-input" placeholder="18" min="0" max="100" step="0.1">
+          </div>
+          <button class="btn btn-primary w-full" id="btn-save-company">
+            <i data-lucide="save" style="width:15px;height:15px"></i> Save Company Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div>
+      <!-- Data Management -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="database" style="width:16px;height:16px;color:var(--primary)"></i>
+            Data Management
+          </h2>
+        </div>
+        <div class="card-body">
+          <div class="settings-section-title">Export &amp; Import</div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-icon"><i data-lucide="upload" style="width:20px;height:20px;color:var(--success)"></i></span>
+              <div>
+                <div class="setting-label">Export All Data</div>
+                <div class="setting-desc">Download all customers and bills as JSON</div>
+              </div>
+            </div>
+            <button class="btn btn-success btn-sm" id="btn-export">
+              <i data-lucide="download" style="width:13px;height:13px"></i> Export
+            </button>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-icon"><i data-lucide="download" style="width:20px;height:20px;color:var(--info)"></i></span>
+              <div>
+                <div class="setting-label">Import Data</div>
+                <div class="setting-desc">Restore from a previously exported JSON file</div>
+              </div>
+            </div>
+            <button class="btn btn-info btn-sm" id="btn-import">
+              <i data-lucide="upload" style="width:13px;height:13px"></i> Import
+            </button>
+          </div>
+          <input type="file" id="import-file-input" accept=".json" class="hidden">
+
+          <div style="margin-top:1.25rem">
+            <div class="settings-section-title">Demo &amp; Reset</div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <span class="setting-icon"><i data-lucide="flask-conical" style="width:20px;height:20px;color:var(--warning)"></i></span>
+                <div>
+                  <div class="setting-label">Load Demo Data</div>
+                  <div class="setting-desc">Reload sample customers and bills for testing</div>
+                </div>
+              </div>
+              <button class="btn btn-warning btn-sm" id="btn-seed-demo">
+                <i data-lucide="refresh-cw" style="width:13px;height:13px"></i> Load
+              </button>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <span class="setting-icon"><i data-lucide="trash-2" style="width:20px;height:20px;color:var(--danger)"></i></span>
+                <div>
+                  <div class="setting-label">Clear All Data</div>
+                  <div class="setting-desc" style="color:var(--danger)">Permanently delete all stored data</div>
+                </div>
+              </div>
+              <button class="btn btn-danger btn-sm" id="btn-clear-data">
+                <i data-lucide="trash-2" style="width:13px;height:13px"></i> Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Info -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="info" style="width:16px;height:16px;color:var(--info)"></i>
+            System Info
+          </h2>
+        </div>
+        <div class="card-body" style="font-size:.875rem">
+          <div style="display:flex;flex-direction:column;gap:.65rem">
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Application</span><span style="font-weight:600">TelecomBill Pro</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Version</span><span style="font-weight:600">v2.0.0</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Stack</span><span style="font-weight:600">HTML5 · CSS3 · Vanilla JS</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Icons</span><span style="font-weight:600">Lucide Icons</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Charts</span><span style="font-weight:600">Chart.js v4.4</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Storage</span><span style="font-weight:600">Browser LocalStorage</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">GST Rate</span><span style="font-weight:600">18%</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Currency</span><span style="font-weight:600">INR (₹)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i data-lucide="navigation" style="width:16px;height:16px;color:var(--primary)"></i>
+            Quick Navigation
+          </h2>
+        </div>
+        <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+          <a href="dashboard.html" class="btn btn-secondary btn-sm text-center">
+            <i data-lucide="layout-dashboard" style="width:13px;height:13px"></i> Dashboard
+          </a>
+          <a href="customers.html" class="btn btn-secondary btn-sm text-center">
+            <i data-lucide="users" style="width:13px;height:13px"></i> Customers
+          </a>
+          <a href="billing.html" class="btn btn-secondary btn-sm text-center">
+            <i data-lucide="file-text" style="width:13px;height:13px"></i> Billing
+          </a>
+          <a href="history.html" class="btn btn-secondary btn-sm text-center">
+            <i data-lucide="clipboard-list" style="width:13px;height:13px"></i> History
+          </a>
+          <a href="reports.html" class="btn btn-secondary btn-sm text-center">
+            <i data-lucide="bar-chart-2" style="width:13px;height:13px"></i> Reports
+          </a>
+          <button class="btn btn-danger btn-sm" onclick="logout()">
+            <i data-lucide="log-out" style="width:13px;height:13px"></i> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script src="js/settings.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    initSettingsPage();
+    const s = SettingsStore.get();
+    highlightThemePreview(s.darkMode !== false);
+  });
+
+  function setThemeDark() {
+    document.getElementById('theme-toggle').checked = true;
+    SettingsStore.update({ darkMode: true });
+    applyTheme();
+    showToast('Dark mode enabled', 'info');
+    highlightThemePreview(true);
+  }
+  function setThemeLight() {
+    document.getElementById('theme-toggle').checked = false;
+    SettingsStore.update({ darkMode: false });
+    applyTheme();
+    showToast('Light mode enabled', 'info');
+    highlightThemePreview(false);
+  }
+  function highlightThemePreview(isDark) {
+    document.getElementById('preview-dark').style.borderColor  = isDark ? 'var(--primary)' : 'transparent';
+    document.getElementById('preview-light').style.borderColor = isDark ? 'transparent'    : 'var(--primary)';
+  }
+</script>
+</body>
+</html>

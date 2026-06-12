@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Invoice — View and print professional telecom billing invoices.">
+  <title>Invoice — TelecomBill Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i data-lucide="radio" style="width:22px;height:22px;color:#fff;stroke-width:1.75"></i></div>
+    <div class="brand-text">TelecomBill Pro <small>Enterprise Platform</small></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Main</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i></span> Dashboard</a>
+    <a href="customers.html" class="nav-item"><span class="nav-icon"><i data-lucide="users" style="width:16px;height:16px"></i></span> Customers</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Billing</div>
+    <a href="billing.html" class="nav-item"><span class="nav-icon"><i data-lucide="file-text" style="width:16px;height:16px"></i></span> Generate Bill</a>
+    <a href="history.html" class="nav-item"><span class="nav-icon"><i data-lucide="clipboard-list" style="width:16px;height:16px"></i></span> Bill History <span class="nav-badge pending-badge">0</span></a>
+    <a href="invoice.html" class="nav-item"><span class="nav-icon"><i data-lucide="receipt" style="width:16px;height:16px"></i></span> Invoice</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a href="reports.html" class="nav-item"><span class="nav-icon"><i data-lucide="bar-chart-2" style="width:16px;height:16px"></i></span> Reports</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <a href="settings.html" class="nav-item"><span class="nav-icon"><i data-lucide="settings" style="width:16px;height:16px"></i></span> Settings</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="logout-btn">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <i data-lucide="log-out" style="width:15px;height:15px;color:var(--text-muted)"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Topbar ── -->
+<header class="topbar no-print">
+  <button class="topbar-toggle" id="sidebar-toggle"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <div>
+    <div class="topbar-title">Invoice</div>
+    <div class="topbar-subtitle">Professional billing invoice</div>
+  </div>
+  <div class="topbar-actions">
+    <button class="topbar-btn" onclick="window.location.href='history.html'" title="Back to History">
+      <i data-lucide="arrow-left" style="width:17px;height:17px"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ── Main Content ── -->
+<main class="main-content">
+
+  <div class="page-header no-print">
+    <div>
+      <h1 class="page-title">Invoice Generator</h1>
+      <p class="page-subtitle">View and print professional telecom invoices</p>
+    </div>
+    <div class="page-actions" id="invoice-actions">
+      <button class="btn btn-secondary" onclick="window.location.href='history.html'">
+        <i data-lucide="arrow-left" style="width:14px;height:14px"></i> Back
+      </button>
+      <button class="btn btn-warning" id="btn-mark-paid">
+        <i data-lucide="check-circle" style="width:14px;height:14px"></i> Mark as Paid
+      </button>
+      <button class="btn btn-info" id="btn-download">
+        <i data-lucide="download" style="width:14px;height:14px"></i> Download PDF
+      </button>
+      <button class="btn btn-primary" id="btn-print">
+        <i data-lucide="printer" style="width:14px;height:14px"></i> Print
+      </button>
+    </div>
+  </div>
+
+  <!-- No Bill Selected -->
+  <div id="no-invoice" style="display:none">
+    <div class="card">
+      <div class="card-body">
+        <div class="empty-state">
+          <div class="empty-icon"><i data-lucide="receipt" style="width:40px;height:40px;opacity:.4"></i></div>
+          <div class="empty-title">No invoice selected</div>
+          <div class="empty-desc">Go to Bill History and click the invoice icon to view an invoice</div>
+          <button class="btn btn-primary mt-2" onclick="window.location.href='history.html'">
+            <i data-lucide="clipboard-list" style="width:15px;height:15px"></i> View Bills
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="invoice-wrap"></div>
+
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script src="js/billing.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    initPage();
+    const params = new URLSearchParams(window.location.search);
+    const billId = params.get('id');
+    if (!billId) {
+      document.getElementById('no-invoice').style.display = 'block';
+      document.getElementById('invoice-actions').style.display = 'none';
+      return;
+    }
+    initInvoicePage();
+  });
+</script>
+</body>
+</html>

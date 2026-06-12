@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Reports Dashboard — Analytics with monthly revenue charts, customer growth, and billing statistics.">
+  <title>Reports — TelecomBill Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i data-lucide="radio" style="width:22px;height:22px;color:#fff;stroke-width:1.75"></i></div>
+    <div class="brand-text">TelecomBill Pro <small>Enterprise Platform</small></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Main</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i></span> Dashboard</a>
+    <a href="customers.html" class="nav-item"><span class="nav-icon"><i data-lucide="users" style="width:16px;height:16px"></i></span> Customers</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Billing</div>
+    <a href="billing.html" class="nav-item"><span class="nav-icon"><i data-lucide="file-text" style="width:16px;height:16px"></i></span> Generate Bill</a>
+    <a href="history.html" class="nav-item"><span class="nav-icon"><i data-lucide="clipboard-list" style="width:16px;height:16px"></i></span> Bill History <span class="nav-badge pending-badge">0</span></a>
+    <a href="invoice.html" class="nav-item"><span class="nav-icon"><i data-lucide="receipt" style="width:16px;height:16px"></i></span> Invoice</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a href="reports.html" class="nav-item"><span class="nav-icon"><i data-lucide="bar-chart-2" style="width:16px;height:16px"></i></span> Reports</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <a href="settings.html" class="nav-item"><span class="nav-icon"><i data-lucide="settings" style="width:16px;height:16px"></i></span> Settings</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="logout-btn">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <i data-lucide="log-out" style="width:15px;height:15px;color:var(--text-muted)"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Topbar ── -->
+<header class="topbar">
+  <button class="topbar-toggle" id="sidebar-toggle"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <div>
+    <div class="topbar-title">Reports & Analytics</div>
+    <div class="topbar-subtitle">Business intelligence dashboard</div>
+  </div>
+  <div class="topbar-actions">
+    <button class="topbar-btn" onclick="exportAllData();showToast('Data exported!','success')" title="Export">
+      <i data-lucide="download" style="width:17px;height:17px"></i>
+    </button>
+    <button class="topbar-btn" onclick="window.location.reload()" title="Refresh">
+      <i data-lucide="refresh-cw" style="width:17px;height:17px"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ── Main Content ── -->
+<main class="main-content">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Analytics & Reports</h1>
+      <p class="page-subtitle">Comprehensive telecom billing business insights</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm" onclick="exportAllData();showToast('Report exported!','success')">
+        <i data-lucide="download" style="width:14px;height:14px"></i> Export Report
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="stats-grid mb-3">
+    <div class="stat-card primary">
+      <div class="stat-icon"><i data-lucide="users" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="rstat-customers">—</div>
+      <div class="stat-label">Total Customers</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-icon"><i data-lucide="file-text" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="rstat-bills">—</div>
+      <div class="stat-label">Total Bills</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-icon"><i data-lucide="indian-rupee" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="rstat-revenue" style="font-size:1.3rem">—</div>
+      <div class="stat-label">Revenue Collected</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-icon"><i data-lucide="clock" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="rstat-pending" style="font-size:1.3rem">—</div>
+      <div class="stat-label">Pending Amount</div>
+    </div>
+    <div class="stat-card danger">
+      <div class="stat-icon"><i data-lucide="trending-up" style="width:22px;height:22px"></i></div>
+      <div class="stat-value" id="rstat-avg-bill" style="font-size:1.3rem">—</div>
+      <div class="stat-label">Avg Bill Value</div>
+    </div>
+  </div>
+
+  <!-- Peak Month Highlight -->
+  <div class="card mb-3" style="background:linear-gradient(135deg,rgba(37,99,235,.1),rgba(124,58,237,.05));border-color:rgba(37,99,235,.2)">
+    <div class="card-body" style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap">
+      <i data-lucide="trophy" style="width:40px;height:40px;color:var(--warning);flex-shrink:0"></i>
+      <div>
+        <div style="font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.25rem">Peak Revenue Month</div>
+        <div style="font-size:1.3rem;font-weight:800" id="rstat-peak-month">—</div>
+        <div style="font-size:.9rem;color:var(--text-secondary)">Revenue: <strong id="rstat-peak-rev" style="color:var(--success)">—</strong></div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div style="font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.25rem">Last Updated</div>
+        <div style="font-size:.9rem;color:var(--text-secondary)" id="last-updated">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Grid Row 1 -->
+  <div class="grid-2 mb-3">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="trending-up" style="width:16px;height:16px;color:var(--primary)"></i>
+          Monthly Revenue
+        </h2>
+        <span style="font-size:.75rem;color:var(--text-muted)">Paid bills only</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:260px"><canvas id="chart-revenue"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="users" style="width:16px;height:16px;color:var(--success)"></i>
+          Customer Growth
+        </h2>
+        <span style="font-size:.75rem;color:var(--text-muted)">Cumulative</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:260px"><canvas id="chart-growth"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Grid Row 2 -->
+  <div class="grid-2 mb-3">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="bar-chart-2" style="width:16px;height:16px;color:var(--info)"></i>
+          Bills Generated / Month
+        </h2>
+        <span style="font-size:.75rem;color:var(--text-muted)">Monthly count</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:260px"><canvas id="chart-bills"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="pie-chart" style="width:16px;height:16px;color:var(--warning)"></i>
+          Revenue by Plan
+        </h2>
+        <span style="font-size:.75rem;color:var(--text-muted)">Distribution</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:260px"><canvas id="chart-distribution"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3 -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="circle-dot" style="width:16px;height:16px;color:var(--success)"></i>
+          Payment Status
+        </h2>
+        <span style="font-size:.75rem;color:var(--text-muted)">All time</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:260px"><canvas id="chart-payment-status"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i data-lucide="award" style="width:16px;height:16px;color:var(--warning)"></i>
+          Top Revenue Customers
+        </h2>
+        <a href="history.html" style="font-size:.8rem;color:var(--primary)">View all →</a>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Customer</th>
+                <th>Plan</th>
+                <th style="text-align:right">Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="top-customers-tbody">
+              <tr><td colspan="4"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script src="js/reports.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    initReportsPage();
+    renderTopCustomers();
+    document.getElementById('last-updated').textContent = new Date().toLocaleString('en-IN');
+  });
+
+  function renderTopCustomers() {
+    const bills  = BillStore.getAll().filter(b => b.status === 'Paid');
+    const map    = {};
+    bills.forEach(b => {
+      if (!map[b.customerName]) map[b.customerName] = { name: b.customerName, plan: b.plan, total: 0 };
+      map[b.customerName].total += b.total;
+    });
+    const sorted = Object.values(map).sort((a,b) => b.total - a.total).slice(0, 8);
+    const tbody  = document.getElementById('top-customers-tbody');
+    if (!tbody) return;
+    if (!sorted.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem">No paid bills yet</td></tr>';
+      return;
+    }
+    const medals = ['#', '#', '#'];
+    tbody.innerHTML = sorted.map((c, i) => `
+      <tr>
+        <td style="color:var(--text-muted);font-weight:600">#${i+1}</td>
+        <td class="td-primary">${c.name}</td>
+        <td>${c.plan ? `<span class="plan-${c.plan.toLowerCase()}">${c.plan}</span>` : '—'}</td>
+        <td style="text-align:right;font-weight:700;color:var(--success)">₹${c.total.toLocaleString('en-IN',{minimumFractionDigits:2})}</td>
+      </tr>`).join('');
+  }
+</script>
+</body>
+</html>
