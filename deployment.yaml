@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: telecom-billing
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: telecom-billing
+
+  template:
+    metadata:
+      labels:
+        app: telecom-billing
+
+    spec:
+      containers:
+      - name: telecom-billing
+        image: telecom-billing:v1
+
+        imagePullPolicy: Never
+
+        ports:
+        - containerPort: 80
